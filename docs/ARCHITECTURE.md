@@ -1,43 +1,55 @@
 # System Architecture
 
-Anti-Gra AR uses a **hexagonal (ports & adapters) single-codebase architecture** inside Unity 6 LTS. All game rules, state transitions, pooling, and tuning contracts stay strictly isolated from ARKit, ARCore, and future WebAR SDKs.
+Anti-Gra AR uses a **hexagonal (ports & adapters) single-codebase architecture** inside Unity 6 LTS paired with a **pluggable mini-game hub (`IGameMode`)**. All game rules, trigger debouncing, scoring, pooling, and tuning contracts stay strictly isolated from ARKit, ARCore, HID keyboard APIs, and future WebAR SDKs.
 
 ## High-Level Component Diagram
 
 ```mermaid
 flowchart TB
+    subgraph Hardware["External Hardware"]
+        GUN["AR Gun Mount\n(Bluetooth HID PCB, e.g. 'm')"]
+    end
+
     subgraph Targets["Build Targets (Manual Exports)"]
         IOS["iOS App (ARKit)"]
         AND["Android App (ARCore)"]
         WEB["Web Build (WebGL / WebAR — Gated)"]
     end
 
-    subgraph Composition["Gameplay (Composition Root)"]
+    subgraph Composition["Gameplay (Hub & Composition Root)"]
         BOOT["GameBootstrap"]
-        LOOP["Simulation Loop & Systems"]
+        HUB["GameHubController\n(Shared AR + Gun + Audio + Pools)"]
+        MODES["Pluggable IGameMode Modules:\nDrones/Zombies · Air Fruit · Target Range\nBalloon/Bottles · Future Laser-Tag"]
     end
 
     subgraph Core["AntiGraAR.Core (Zero AR/Platform SDK Dependencies)"]
         STATE["GameStateMachine"]
-        CFG["GameConfig"]
+        TRIG["GunTriggerProcessor\n(Debounce + Semi/Burst/Auto)"]
+        SCORE["ScoreTracker\n(Combos & Accuracy)"]
+        CFG["GameConfig & GunProfile"]
         POOL["FixedPool&lt;T&gt;"]
-        PORTS["Interfaces: IARSessionProvider, IARRaycastProvider,\nIARPlaneProvider, IAnchorProvider,\nIHapticsService, ISaveStorage, ITelemetryService"]
+        PORTS["Interfaces: IARSessionProvider, IARRaycastProvider,\nIARPlaneProvider, IAnchorProvider, IGunInputProvider,\nIGameMode, IHapticsService, ISaveStorage, ITelemetryService"]
     end
 
     subgraph UI["AntiGraAR.UI"]
-        HUD["HUD / Reticle / Tracking Prompts"]
+        HUD["HUD / Bore-Sight Reticle / Hub Cards"]
     end
 
     subgraph Adapters["Thin Platform Adapters"]
         ARF["AntiGraAR.AR\n(AR Foundation 6: ARKit & ARCore)"]
+        HID["AntiGraAR.Platform.Input\n(HidKeyboardGunInputAdapter)"]
         MOB["AntiGraAR.Platform.Mobile\n(Haptics, LocalFileSaveStorage)"]
         WEBSTUB["AntiGraAR.Platform.Web\n(WebXR / LocalStorage Stubs)"]
     end
 
+    GUN --> HID
+    HID --> PORTS
     HUD --> Core
-    BOOT --> LOOP
-    LOOP --> Core
+    BOOT --> HUB
+    HUB --> MODES
+    MODES --> Core
     BOOT --> ARF
+    BOOT --> HID
     BOOT --> MOB
     BOOT -. "Only when Web Gate passes" .-> WEBSTUB
     ARF --> PORTS

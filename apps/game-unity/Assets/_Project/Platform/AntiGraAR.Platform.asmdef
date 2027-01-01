@@ -2,7 +2,8 @@
   "name": "AntiGraAR.Platform",
   "rootNamespace": "AntiGraAR.Platform",
   "references": [
-    "AntiGraAR.Core"
+    "AntiGraAR.Core",
+    "Unity.InputSystem"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

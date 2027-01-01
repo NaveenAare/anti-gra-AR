@@ -29,7 +29,7 @@ It intentionally omits generated Unity binary folders (`Library/`, `Temp/`, `Pro
 
 - `AntiGraAR.Core` → *(no dependencies)*
 - `AntiGraAR.AR` → `AntiGraAR.Core`, `Unity.XR.ARFoundation`, `Unity.XR.ARSubsystems`
-- `AntiGraAR.Platform` → `AntiGraAR.Core`
+- `AntiGraAR.Platform` → `AntiGraAR.Core`, `Unity.InputSystem`
 - `AntiGraAR.UI` → `AntiGraAR.Core`
 - `AntiGraAR.Gameplay` → `AntiGraAR.Core`, `AntiGraAR.AR`, `AntiGraAR.Platform`, `AntiGraAR.UI`
 - `AntiGraAR.Tests.EditMode` → `AntiGraAR.Core` (Editor only)

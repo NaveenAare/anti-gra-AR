@@ -56,6 +56,7 @@ AR camera passthrough, SLAM tracking, and thermal headroom already consume a lar
 - **Anchor-relative physics:** spawn gameplay worlds as children of the locked AR anchor so tracking drift corrections don't jitter physics bodies.
 - **Occlusion discipline:** enable environment depth/occlusion only on devices where hardware depth or fast estimation keeps frame time inside budget; offer a quality toggle for low-end Android devices.
 - **Touch accuracy:** use Unity Input System with a small hit-radius forgiveness around interactive targets so taps feel reliable while moving a phone in AR.
+- **Gun trigger latency:** read HID keyboard trigger edge state at the start of `Update` through `GunTriggerProcessor` (ignoring OS key-repeat), trigger muzzle flash/recoil in **≤ 1 frame**, and pre-warm 8–12 pooled `AudioSource` voices for rapid-fire SFX without audio drop or GC spikes.
 - **Thermal hygiene:** cap `Application.targetFrameRate = 60`, disable `Screen.sleepTimeout` only while in active AR session (restore on pause/end), and test 15-minute continuous sessions on physical devices.
 
 ## 4. Profiling & Quality Verification Gates
