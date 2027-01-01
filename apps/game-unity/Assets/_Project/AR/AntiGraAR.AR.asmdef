@@ -1,0 +1,18 @@
+{
+  "name": "AntiGraAR.AR",
+  "rootNamespace": "AntiGraAR.AR",
+  "references": [
+    "AntiGraAR.Core",
+    "Unity.XR.ARFoundation",
+    "Unity.XR.ARSubsystems"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

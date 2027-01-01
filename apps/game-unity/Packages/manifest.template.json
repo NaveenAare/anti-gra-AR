@@ -1,0 +1,13 @@
+{
+  "_comment": "Template only: pin exact Unity 6 LTS-compatible versions via Unity Package Manager when bootstrapping the project.",
+  "dependencies": {
+    "com.unity.inputsystem": "1.x",
+    "com.unity.render-pipelines.universal": "17.x",
+    "com.unity.test-framework": "1.x",
+    "com.unity.ugui": "2.x",
+    "com.unity.xr.arcore": "6.x",
+    "com.unity.xr.arfoundation": "6.x",
+    "com.unity.xr.arkit": "6.x",
+    "com.unity.xr.management": "4.7.x"
+  }
+}

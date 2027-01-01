@@ -1,0 +1,19 @@
+{
+  "name": "AntiGraAR.Gameplay",
+  "rootNamespace": "AntiGraAR.Gameplay",
+  "references": [
+    "AntiGraAR.Core",
+    "AntiGraAR.AR",
+    "AntiGraAR.Platform",
+    "AntiGraAR.UI"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

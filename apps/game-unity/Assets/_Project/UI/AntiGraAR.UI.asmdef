@@ -1,0 +1,16 @@
+{
+  "name": "AntiGraAR.UI",
+  "rootNamespace": "AntiGraAR.UI",
+  "references": [
+    "AntiGraAR.Core"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

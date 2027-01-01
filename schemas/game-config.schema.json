@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/NaveenAare/anti-gra-AR/schemas/game-config.schema.json",
+  "title": "Anti-Gra AR Game Config",
+  "description": "Data-driven gameplay and performance tuning contract shared across native apps and future Web exports.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "targetFrameRate",
+    "fixedTimestepSeconds",
+    "maxActiveEntities",
+    "roundDurationSeconds",
+    "planeDetectionMode",
+    "enableEnvironmentDepth"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "targetFrameRate": {
+      "type": "integer",
+      "enum": [30, 60],
+      "default": 60
+    },
+    "fixedTimestepSeconds": {
+      "type": "number",
+      "minimum": 0.008,
+      "maximum": 0.0334,
+      "default": 0.0166667
+    },
+    "maxActiveEntities": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 256,
+      "default": 32
+    },
+    "roundDurationSeconds": {
+      "type": "number",
+      "minimum": 10,
+      "maximum": 900,
+      "default": 90
+    },
+    "planeDetectionMode": {
+      "type": "string",
+      "enum": ["horizontal", "vertical", "both"],
+      "default": "horizontal"
+    },
+    "enableEnvironmentDepth": {
+      "type": "boolean",
+      "default": true
+    },
+    "dynamicResolutionScaleMin": {
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 1.0,
+      "default": 0.75
+    }
+  }
+}

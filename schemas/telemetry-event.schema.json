@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/NaveenAare/anti-gra-AR/schemas/telemetry-event.schema.json",
+  "title": "Anti-Gra AR Telemetry Event",
+  "description": "Lightweight local/optional telemetry schema for measuring real-device AR tracking quality and frame pacing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventName", "timestampUtcMs", "platform", "appVersion"],
+  "properties": {
+    "eventName": {
+      "type": "string",
+      "enum": [
+        "session_started",
+        "tracking_locked",
+        "tracking_lost",
+        "anchor_placed",
+        "anchor_failed",
+        "round_started",
+        "round_ended",
+        "frame_budget_warning"
+      ]
+    },
+    "timestampUtcMs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "platform": {
+      "type": "string",
+      "enum": ["ios", "android", "webgl", "editor"]
+    },
+    "appVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "avgFps": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 240
+    },
+    "p95FrameTimeMs": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "timeToLockMs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "gcAllocBytes": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

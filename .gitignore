@@ -1,0 +1,64 @@
+# Unity generated folders (relative to Unity project root)
+**/[Ll]ibrary/
+**/[Tt]emp/
+**/[Oo]bj/
+**/[Bb]uild/
+**/[Bb]uilds/
+**/[Ll]ogs/
+**/[Uu]ser[Ss]ettings/
+**/[Mm]emoryCaptures/
+**/[Rr]ecordings/
+
+# Visual Studio / Rider / VS Code / Xcode / Android Studio
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+*.apk
+*.aab
+*.ipa
+*.dSYM.zip
+*.dSYM/
+*.unitypackage
+*.app
+crashlytics-build.properties
+
+# Android / Gradle local artifacts
+**/.gradle/
+**/local.properties
+*.keystore
+*.jks
+
+# iOS signing / secrets
+*.p8
+*.p12
+*.mobileprovision
+*.cer
+.env
+.env.*
+
+# Node / Web build artifacts
+node_modules/
+web/dist/
+web/build/
+
+# OS files
+.DS_Store
+Thumbs.db
+*~

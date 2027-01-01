@@ -1,0 +1,16 @@
+{
+  "name": "AntiGraAR.Platform",
+  "rootNamespace": "AntiGraAR.Platform",
+  "references": [
+    "AntiGraAR.Core"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
