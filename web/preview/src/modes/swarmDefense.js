@@ -76,9 +76,10 @@ export class SwarmDefenseMode {
   spawnEnemy(type, w, h) {
     const scale = 1 + Math.floor((this.wave - 1) / 3) * 0.25;
     const speedBoost = 1 + (this.wave - 1) * 0.08;
-    const margin = 90;
-    const x = margin + Math.random() * Math.max(120, w - margin * 2);
-    const y = 110 + Math.random() * Math.max(120, h * 0.45);
+    const isGyro = this.ctx.isGyroActive;
+    const xSpan = isGyro ? w * 2.6 : Math.max(120, w - 180);
+    const x = isGyro ? (w * 0.5 + (Math.random() - 0.5) * xSpan) : (90 + Math.random() * xSpan);
+    const y = 100 + Math.random() * Math.max(120, h * 0.5);
 
     const defs = {
       scout: { hp: 1, points: 100, radius: 42, speed: 0.14, color: '#38e8ff', core: '#ff4d6d', shield: 0 },

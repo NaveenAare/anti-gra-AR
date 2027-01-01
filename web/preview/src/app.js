@@ -30,6 +30,8 @@ const ui = {
   heroKey: document.getElementById('heroKey'),
   gunBadge: document.getElementById('gunBadge'),
   fpsBadge: document.getElementById('fpsBadge'),
+  gyroBtn: document.getElementById('gyroBtn'),
+  recenterBtn: document.getElementById('recenterBtn'),
   cameraBtn: document.getElementById('cameraBtn'),
   soundBtn: document.getElementById('soundBtn'),
   calibBtn: document.getElementById('calibBtn'),
@@ -94,9 +96,21 @@ let firedCount = 0;
 let cameraStream = null;
 let lastLaunch = null;
 
+// Gyro AR Motion Aiming state
+let isGyroActive = false;
+let baseAlpha = null;
+let baseBeta = null;
+let currentAlpha = 0;
+let currentBeta = 0;
+let camShiftX = 0;
+let camShiftY = 0;
+let targetCamShiftX = 0;
+let targetCamShiftY = 0;
+
 const modeContext = {
   score,
   sound,
+  get isGyroActive() { return isGyroActive; },
   spawnBurst(x, y, color, count = 14) {
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
@@ -149,9 +163,11 @@ window.addEventListener('resize', resize);
 resize();
 
 function getCalibratedAim() {
+  const baseX = isGyroActive ? width * 0.5 : aimX;
+  const baseY = isGyroActive ? height * 0.5 : aimY;
   return {
-    x: aimX + gunProfile.offsetX * width,
-    y: aimY + gunProfile.offsetY * height,
+    x: baseX + gunProfile.offsetX * width,
+    y: baseY + gunProfile.offsetY * height,
   };
 }
 
@@ -237,16 +253,8 @@ ui.soundBtn.addEventListener('click', () => {
   ui.soundBtn.textContent = sound.enabled ? '🔊 SFX' : '🔇 MUTE';
 });
 
-// Optional live camera AR passthrough
-ui.cameraBtn.addEventListener('click', async () => {
-  if (cameraStream) {
-    cameraStream.getTracks().forEach((t) => t.stop());
-    cameraStream = null;
-    video.classList.remove('active');
-    ui.cameraBtn.classList.remove('active');
-    ui.cameraBtn.textContent = '📷 AR CAM';
-    return;
-  }
+async function enableCamera() {
+  if (cameraStream) return true;
   try {
     cameraStream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: { ideal: 'environment' } },
@@ -256,9 +264,109 @@ ui.cameraBtn.addEventListener('click', async () => {
     video.classList.add('active');
     ui.cameraBtn.classList.add('active');
     ui.cameraBtn.textContent = '📷 LIVE AR';
-  } catch {
+    return true;
+  } catch (err) {
+    console.warn('Camera failed:', err);
     ui.cameraBtn.textContent = 'NO CAM';
     setTimeout(() => { ui.cameraBtn.textContent = '📷 AR CAM'; }, 1600);
+    return false;
+  }
+}
+
+// Camera toggle
+ui.cameraBtn.addEventListener('click', async () => {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach((t) => t.stop());
+    cameraStream = null;
+    video.classList.remove('active');
+    ui.cameraBtn.classList.remove('active');
+    ui.cameraBtn.textContent = '📷 AR CAM';
+    return;
+  }
+  await enableCamera();
+});
+
+// Gyroscope DeviceOrientation listener
+function handleOrientation(e) {
+  if (e.alpha == null || e.beta == null) return;
+  currentAlpha = e.alpha;
+  currentBeta = e.beta;
+  if (baseAlpha === null) {
+    baseAlpha = currentAlpha;
+    baseBeta = currentBeta;
+  }
+
+  let deltaYaw = currentAlpha - baseAlpha;
+  while (deltaYaw > 180) deltaYaw -= 360;
+  while (deltaYaw < -180) deltaYaw += 360;
+
+  let deltaPitch = currentBeta - baseBeta;
+
+  const angle = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+  if (angle === 90) {
+    const temp = deltaYaw;
+    deltaYaw = deltaPitch;
+    deltaPitch = -temp;
+  } else if (angle === 270 || angle === -90) {
+    const temp = deltaYaw;
+    deltaYaw = -deltaPitch;
+    deltaPitch = temp;
+  }
+
+  // 1 degree ≈ viewport / 55
+  const pxPerDeg = Math.max(width, height) / 55;
+  targetCamShiftX = deltaYaw * pxPerDeg;
+  targetCamShiftY = -deltaPitch * pxPerDeg;
+}
+
+function recenterGyro() {
+  baseAlpha = currentAlpha;
+  baseBeta = currentBeta;
+  targetCamShiftX = 0;
+  targetCamShiftY = 0;
+  camShiftX = 0;
+  camShiftY = 0;
+  sound.playHit(true);
+}
+
+ui.recenterBtn.addEventListener('click', recenterGyro);
+
+ui.gyroBtn.addEventListener('click', async () => {
+  sound.unlock();
+  if (isGyroActive) {
+    isGyroActive = false;
+    window.removeEventListener('deviceorientation', handleOrientation, true);
+    ui.gyroBtn.classList.remove('active');
+    ui.gyroBtn.textContent = '🎯 GYRO AIM';
+    ui.recenterBtn.classList.add('hidden');
+    targetCamShiftX = 0;
+    targetCamShiftY = 0;
+    camShiftX = 0;
+    camShiftY = 0;
+    return;
+  }
+
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+    try {
+      const state = await DeviceOrientationEvent.requestPermission();
+      if (state !== 'granted') {
+        alert('Motion permission denied. Enable motion sensors in device settings to use Gyro Aiming.');
+        return;
+      }
+    } catch (err) {
+      console.warn('Gyro request error:', err);
+    }
+  }
+
+  window.addEventListener('deviceorientation', handleOrientation, true);
+  isGyroActive = true;
+  baseAlpha = null;
+  ui.gyroBtn.classList.add('active');
+  ui.gyroBtn.textContent = '🎯 GYRO ACTIVE';
+  ui.recenterBtn.classList.remove('hidden');
+
+  if (!cameraStream) {
+    enableCamera();
   }
 });
 
@@ -457,6 +565,38 @@ function drawReticle(c, x, y) {
   c.restore();
 }
 
+function drawEdgeTargetIndicators(c, enemies, shiftX, shiftY, w, h) {
+  const marginX = 26;
+  const marginY = 64;
+  for (const e of enemies) {
+    const sx = e.x + shiftX;
+    const sy = e.y + shiftY;
+    if (sx < marginX || sx > w - marginX || sy < marginY || sy > h - marginY) {
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const angle = Math.atan2(sy - cy, sx - cx);
+      const edgeX = Math.min(w - marginX, Math.max(marginX, cx + Math.cos(angle) * (w * 0.44)));
+      const edgeY = Math.min(h - marginY, Math.max(marginY, cy + Math.sin(angle) * (h * 0.42)));
+
+      c.save();
+      c.translate(edgeX, edgeY);
+      c.rotate(angle);
+      c.fillStyle = e.color || '#38e8ff';
+      c.strokeStyle = '#ffffff';
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.moveTo(12, 0);
+      c.lineTo(-7, -7);
+      c.lineTo(-3, 0);
+      c.lineTo(-7, 7);
+      c.closePath();
+      c.fill();
+      c.stroke();
+      c.restore();
+    }
+  }
+}
+
 let lastTime = performance.now();
 let fpsFrames = 0;
 let fpsAccum = 0;
@@ -472,6 +612,15 @@ function frame(nowMs) {
     ui.fpsBadge.textContent = `${Math.round(fpsFrames / fpsAccum)} FPS`;
     fpsFrames = 0;
     fpsAccum = 0;
+  }
+
+  // Smooth camera orientation shift when gyro is active
+  if (isGyroActive) {
+    camShiftX += (targetCamShiftX - camShiftX) * Math.min(1, rawDt * 18);
+    camShiftY += (targetCamShiftY - camShiftY) * Math.min(1, rawDt * 18);
+  } else {
+    camShiftX = 0;
+    camShiftY = 0;
   }
 
   // Trigger evaluation runs even in Calibration modal for live PCB testing
@@ -496,7 +645,11 @@ function frame(nowMs) {
     screenShake = Math.max(screenShake, 4.5);
     sound.playShot((tempFireMode || gunProfile.fireMode) === 'fullAuto');
     tracers.push({ x1: width * 0.5, y1: height + 10, x2: aim.x, y2: aim.y, life: 0.09 });
-    activeMode.handleShot(aim.x, aim.y);
+
+    // In Gyro AR mode, aim is on screen center, but targets live in shifted world space
+    const worldAimX = aim.x - camShiftX;
+    const worldAimY = aim.y - camShiftY;
+    activeMode.handleShot(worldAimX, worldAimY);
   }
 
   // Decay feel effects
@@ -519,6 +672,10 @@ function frame(nowMs) {
   if (screenShake > 0.2) {
     ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
   }
+
+  // Shift coordinates by camera gyro heading
+  ctx.save();
+  ctx.translate(camShiftX, camShiftY);
 
   if (activeMode && ui.resultModal.classList.contains('hidden')) {
     activeMode.tick(simDt, width, height);
@@ -591,7 +748,14 @@ function frame(nowMs) {
     ctx.globalAlpha = 1;
   }
 
-  ctx.restore();
+  ctx.restore(); // restores world camShift
+
+  // Edge tactical indicators pointing to off-screen targets
+  if (isGyroActive && activeMode && activeMode.enemies) {
+    drawEdgeTargetIndicators(ctx, activeMode.enemies, camShiftX, camShiftY, width, height);
+  }
+
+  ctx.restore(); // restores screenShake
 
   if (activeMode) {
     const aim = getCalibratedAim();
