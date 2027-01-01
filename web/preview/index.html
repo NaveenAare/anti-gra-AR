@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Anti-Gra AR — Gun Arcade (Local Web Preview)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <video id="cameraBg" autoplay playsinline muted></video>
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Minimal top status strip -->
+  <header class="topbar">
+    <div class="brand-cluster">
+      <button id="hubBtn" class="pill-btn hidden" type="button">← ARCADE HUB</button>
+      <span class="brand-title">ANTI-GRA AR</span>
+      <span class="proto-badge">WEB PREVIEW · 1:1 CORE LOGIC</span>
+    </div>
+
+    <div class="telemetry-cluster">
+      <span id="gunBadge" class="status-pill">TRIGGER: <b>M</b></span>
+      <span id="fpsBadge" class="status-pill">60 FPS</span>
+      <button id="cameraBtn" class="pill-btn" type="button">📷 AR CAM</button>
+      <button id="soundBtn" class="pill-btn active" type="button">🔊 SFX</button>
+      <button id="calibBtn" class="pill-btn" type="button">⊕ GUN CALIB</button>
+    </div>
+  </header>
+
+  <!-- In-game HUD -->
+  <div id="hudOverlay" class="hud hidden">
+    <div class="hud-left">
+      <div class="stat-box">
+        <span class="stat-label">SCORE</span>
+        <span id="hudScore" class="stat-value">0</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">COMBO</span>
+        <span id="hudCombo" class="stat-value accent">x1</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label" id="hudMetaLabel">WAVE</span>
+        <span id="hudMeta" class="stat-value">1</span>
+      </div>
+    </div>
+
+    <div class="hud-center">
+      <div id="hudBanner" class="hud-banner hidden"></div>
+      <div id="hudLives" class="lives-row"></div>
+    </div>
+
+    <div class="hud-right">
+      <div class="stat-box">
+        <span class="stat-label">ACC</span>
+        <span id="hudAcc" class="stat-value">0%</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">FIRE</span>
+        <span id="hudFireMode" class="stat-value small">SEMI</span>
+      </div>
+    </div>
+
+    <div id="modeSubBar" class="mode-subbar"></div>
+
+    <button id="touchFireBtn" class="touch-fire-btn" type="button">FIRE</button>
+    <div id="diagStrip" class="diag-strip">
+      Raw: <span id="diagRaw">0</span> · Fired: <span id="diagFired">0</span> · Debounced: <span id="diagBounce">0</span>
+      · Press <kbd id="diagKey">M</kbd> or Click/Tap
+    </div>
+  </div>
+
+  <!-- Arcade Hub overlay -->
+  <main id="hubOverlay" class="hub-overlay">
+    <div class="hub-hero">
+      <h1>AR GUN ARCADE</h1>
+      <p>Move cursor to aim (or drag on mobile) · Pull gun trigger key <kbd id="heroKey">M</kbd> or click to shoot · Built with exact <code>GunTriggerProcessor</code> &amp; <code>ScoreTracker</code> rules.</p>
+    </div>
+
+    <section class="mode-grid">
+      <article class="mode-card" data-mode="swarm">
+        <div class="card-tag">MODE 1 · MVP #1</div>
+        <h2>Swarm Defense</h2>
+        <p>Incoming waves, weak-point crits (2×), Shielded Heavies, Wave-5 Command Boss, EMP / Slow-Mo / Overdrive orbs.</p>
+        <div class="card-options">
+          <button class="chip-btn selected" data-skin="drones" type="button">🤖 Drones</button>
+          <button class="chip-btn" data-skin="zombies" type="button">🧟 Zombies</button>
+        </div>
+        <button class="play-btn" type="button">PLAY SWARM</button>
+      </article>
+
+      <article class="mode-card" data-mode="fruit">
+        <div class="card-tag">MODE 2 · MVP #2</div>
+        <h2>Air Fruit Blast</h2>
+        <p>Parabolic 3D fruits soaring through AR space. Blast chain combos, shoot Freeze Berries, dodge spiked bombs.</p>
+        <div class="card-options">
+          <button class="chip-btn selected" data-sub="classic" type="button">Classic</button>
+          <button class="chip-btn" data-sub="zen" type="button">Zen 60s</button>
+        </div>
+        <button class="play-btn" type="button">PLAY FRUITS</button>
+      </article>
+
+      <article class="mode-card" data-mode="range">
+        <div class="card-tag">MODE 3 · MVP #3</div>
+        <h2>Target Range</h2>
+        <p>Anchored precision shooting rings (10/8/6/4/2), reaction speed drills, moving rails &amp; shot-group radius stats.</p>
+        <div class="card-options">
+          <button class="chip-btn selected" data-sub="bullseye" type="button">10-Shot</button>
+          <button class="chip-btn" data-sub="flick" type="button">Flick 30s</button>
+          <button class="chip-btn" data-sub="rail" type="button">Rail 45s</button>
+        </div>
+        <button class="play-btn" type="button">PLAY RANGE</button>
+      </article>
+
+      <article class="mode-card" data-mode="carnival">
+        <div class="card-tag">MODE 4 · MVP #4</div>
+        <h2>Carnival Arcade</h2>
+        <p>Rising Balloon Pop waves or real physics Bottle Stack knockdown with chain collapses &amp; red bonus cans.</p>
+        <div class="card-options">
+          <button class="chip-btn selected" data-sub="bottles" type="button">🍾 Bottle Stack</button>
+          <button class="chip-btn" data-sub="balloons" type="button">🎈 Balloon Pop</button>
+        </div>
+        <button class="play-btn" type="button">PLAY CARNIVAL</button>
+      </article>
+    </section>
+
+    <div class="phase5-note">
+      <b>Phase 5 — Friends AR Laser-Tag (Multiplayer):</b> Room creation &amp; real-person HP hits planned after solo modes ship (requires vision/QR tag, Cloud Anchor arena, or future IR/BLE vest add-on).
+    </div>
+  </main>
+
+  <!-- Round result modal -->
+  <div id="resultModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="card-tag" id="resModeTag">ROUND COMPLETE</div>
+      <h2 id="resTitle">Nice Shooting!</h2>
+      <div id="resStats" class="res-stats"></div>
+      <div class="modal-actions">
+        <button id="resReplayBtn" class="play-btn" type="button">PLAY AGAIN</button>
+        <button id="resHubBtn" class="pill-btn large" type="button">BACK TO HUB</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gun calibration modal -->
+  <div id="calibModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="card-tag">HID HARDWARE GUN CALIBRATION</div>
+      <h2>Trigger &amp; Bore-Sight Setup</h2>
+
+      <div class="calib-row">
+        <label>Trigger Key (HID PCB)</label>
+        <div class="calib-inline">
+          <kbd id="calibKeyLabel">M</kbd>
+          <button id="bindKeyBtn" class="pill-btn" type="button">PULL / PRESS TO BIND</button>
+        </div>
+      </div>
+
+      <div class="calib-row">
+        <label>Fire Mode</label>
+        <div class="calib-inline" id="calibFireModes">
+          <button class="chip-btn selected" data-fire="semiAuto" type="button">Semi-Auto</button>
+          <button class="chip-btn" data-fire="burst" type="button">Burst (3)</button>
+          <button class="chip-btn" data-fire="fullAuto" type="button">Full-Auto</button>
+        </div>
+      </div>
+
+      <div class="calib-row">
+        <label>Debounce Filter: <b id="debounceVal">25</b> ms</label>
+        <input id="debounceSlider" type="range" min="0" max="100" step="5" value="25" />
+      </div>
+
+      <div class="calib-row">
+        <label>Fire Rate: <b id="rpsVal">8</b> RPS</label>
+        <input id="rpsSlider" type="range" min="2" max="18" step="1" value="8" />
+      </div>
+
+      <div class="calib-row">
+        <label>Bore-Sight Offset X: <b id="offsetXVal">0.00</b></label>
+        <input id="offsetXSlider" type="range" min="-0.15" max="0.15" step="0.01" value="0" />
+      </div>
+
+      <div class="calib-row">
+        <label>Bore-Sight Offset Y: <b id="offsetYVal">0.00</b></label>
+        <input id="offsetYSlider" type="range" min="-0.15" max="0.15" step="0.01" value="0" />
+      </div>
+
+      <div class="calib-tester">
+        <span>Hold trigger to verify: Semi fires <b>1×</b>, Auto fires evenly.</span>
+        <div id="calibPulse" class="calib-pulse">READY</div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="calibResetBtn" class="pill-btn large" type="button">RESET</button>
+        <button id="calibCloseBtn" class="play-btn" type="button">DONE</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
